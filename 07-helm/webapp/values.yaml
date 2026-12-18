@@ -1,0 +1,27 @@
+# Общие настройки релиза
+replicaCount: 1
+
+# Версия/образы приложения (меняйте tag для смены версии)
+frontend:
+  name: frontend
+  image:
+    repository: nginx
+    tag: "1.25"
+    pullPolicy: IfNotPresent
+  service:
+    port: 80
+    targetPort: 80
+
+backend:
+  name: backend
+  image:
+    repository: wbitt/network-multitool
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  httpPort: "8080"
+  service:
+    port: 8080
+    targetPort: 8080
+
+# Доп. метка версии для различия релизов в одном namespace
+appVersionLabel: "v1"

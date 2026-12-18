@@ -1,0 +1,14 @@
+# Оверрайд для второй версии приложения
+appVersionLabel: "v2"
+
+frontend:
+  image:
+    repository: nginx
+    tag: "1.27"
+    pullPolicy: IfNotPresent
+
+backend:
+  image:
+    repository: wbitt/network-multitool
+    tag: "latest"
+    pullPolicy: IfNotPresent
