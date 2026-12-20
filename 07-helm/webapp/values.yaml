@@ -25,3 +25,13 @@ backend:
 
 # Доп. метка версии для различия релизов в одном namespace
 appVersionLabel: "v1"
+
+# Ingress из задания по сети. Хост собирается как <релиз>.<namespace>.<domain>,
+# чтобы три копии не делили один адрес.
+ingress:
+  enabled: true
+  className: nginx
+  domain: example.com
+  tls:
+    enabled: false
+    secretName: tls-secret

@@ -15,6 +15,10 @@
 {{- end -}}
 {{- end -}}
 
+{{- define "webapp.ingressHost" -}}
+{{- printf "%s.%s.%s" .Release.Name .Release.Namespace .Values.ingress.domain -}}
+{{- end -}}
+
 {{- define "webapp.labels" -}}
 app.kubernetes.io/name: {{ include "webapp.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

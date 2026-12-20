@@ -25,3 +25,10 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.frontend.service.targetPort }}
+          volumeMounts:
+            - name: web-content
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: web-content
+          configMap:
+            name: {{ include "webapp.fullname" . }}-web
