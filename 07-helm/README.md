@@ -112,11 +112,3 @@ curl --resolve webapp-v1.app2.example.com:80:$(minikube ip) http://webapp-v1.app
 ![app2](./img/02-app2.png)
 
 ---
-
-## Как сдавать
-
-Ссылка на этот файл в репозитории:
-
-`https://github.com/<username>/<repo>/blob/main/07-helm/README.md`
-
-Скриншоты положи в [`img/`](./img/).

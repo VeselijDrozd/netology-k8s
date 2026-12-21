@@ -1,7 +1,7 @@
 # Общие настройки релиза
 replicaCount: 1
 
-# Версия/образы приложения (меняйте tag для смены версии)
+# Версия/образы приложения
 frontend:
   name: frontend
   image:
@@ -26,7 +26,7 @@ backend:
 # Доп. метка версии для различия релизов в одном namespace
 appVersionLabel: "v1"
 
-# Ingress из задания по сети. Хост собирается как <релиз>.<namespace>.<domain>,
+# Ingress. Хост собирается как <релиз>.<namespace>.<domain>,
 # чтобы три копии не делили один адрес.
 ingress:
   enabled: true
