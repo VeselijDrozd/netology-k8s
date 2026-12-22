@@ -1,0 +1,7 @@
+# Локальный хелпер: не коммитить
+load-minikube-images.sh
+
+# Локальные логи / мусор
+logs.txt
+*.log
+.DS_Store
