@@ -1,0 +1,12 @@
+# Deny all ingress and egress in namespace app.
+# Further policies open only DNS and the path frontend -> backend -> cache.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress

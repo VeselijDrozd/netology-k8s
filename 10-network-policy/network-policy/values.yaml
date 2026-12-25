@@ -1,0 +1,29 @@
+# Namespace релиза. Для ДЗ нужен app: имя App в Kubernetes недопустимо.
+namespace:
+  create: true
+
+replicaCount: 1
+
+image:
+  repository: wbitt/network-multitool
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+# Три компонента цепочки. Имена совпадают с DNS-именами Service.
+apps:
+  - name: frontend
+  - name: backend
+  - name: cache
+
+networkPolicy:
+  enabled: true
+  dns:
+    namespace: kube-system
+    port: 53
+    podLabels:
+      k8s-app: kube-dns
