@@ -1,4 +1,4 @@
-# Namespace релиза. Для ДЗ нужен app: имя App в Kubernetes недопустимо.
+# Namespace релиза.
 namespace:
   create: true
 

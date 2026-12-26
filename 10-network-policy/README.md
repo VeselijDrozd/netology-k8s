@@ -4,12 +4,12 @@
 
 Цель — настроить сетевую политику доступа к подам.
 
-Ниже — исходные манифесты, Helm-чарт и команды проверки разрешённого и запрещённого трафика.
+Ниже — Helm-чарт и команды проверки разрешённого и запрещённого трафика.
 
 ## Содержание
 
 - [Стенд](#стенд)
-- [Манифесты](#манифесты)
+- [Чарт](#чарт)
 - [Политики](#политики)
 - [Применение](#применение)
 - [Проверка](#проверка)
@@ -21,7 +21,7 @@
 
 Задание требует кластер с CNI Calico: без него объекты `NetworkPolicy` создаются, но трафик не фильтруется.
 
-Планируемая топология, чтобы закрыть и прошлое ДЗ по установке:
+Топология стенда:
 
 | Роль | Количество |
 |------|------------|
@@ -32,24 +32,6 @@
 Namespace в задании назван `App`. В Kubernetes имя namespace должно быть в нижнем регистре, поэтому используется `app`.
 
 ---
-
-## Манифесты
-
-Исходные YAML, из которых собран чарт:
-
-| Что | Файл |
-|-----|------|
-| Namespace | [namespace.yaml](./namespace.yaml) |
-| frontend Deployment + Service | [frontend.yaml](./frontend.yaml) |
-| backend Deployment + Service | [backend.yaml](./backend.yaml) |
-| cache Deployment + Service | [cache.yaml](./cache.yaml) |
-| Запрет всего трафика в `app` | [netpol-default-deny.yaml](./netpol-default-deny.yaml) |
-| DNS к CoreDNS | [netpol-allow-dns.yaml](./netpol-allow-dns.yaml) |
-| frontend → backend | [netpol-frontend.yaml](./netpol-frontend.yaml) |
-| backend: вход от frontend, выход к cache | [netpol-backend.yaml](./netpol-backend.yaml) |
-| cache: вход только от backend | [netpol-cache.yaml](./netpol-cache.yaml) |
-
-Все три приложения используют образ `wbitt/network-multitool`. Он слушает HTTP `:80` и содержит `curl`, этого достаточно для проверки цепочки.
 
 ## Чарт
 
@@ -64,7 +46,9 @@ Namespace в задании назван `App`. В Kubernetes имя namespace �
 | [network-policy/templates/service.yaml](./network-policy/templates/service.yaml) | ClusterIP Service с теми же именами |
 | [network-policy/templates/networkpolicy.yaml](./network-policy/templates/networkpolicy.yaml) | default-deny, DNS и цепочка доступа |
 
-Имена Service остаются `frontend`, `backend` и `cache`, поэтому проверки `curl` не меняются. Политики можно выключить через `networkPolicy.enabled=false`.
+Все три приложения используют образ `wbitt/network-multitool`. Он слушает HTTP `:80` и содержит `curl`, этого достаточно для проверки цепочки.
+
+Имена Service — `frontend`, `backend` и `cache`. Политики можно выключить через `networkPolicy.enabled=false`.
 
 ---
 
@@ -100,15 +84,6 @@ helm upgrade --install netpol ./network-policy \
 kubectl -n app get pods,svc,netpol
 ```
 
-Те же объекты можно поставить исходными YAML:
-
-```bash
-kubectl apply -f namespace.yaml
-kubectl apply -f frontend.yaml -f backend.yaml -f cache.yaml
-kubectl apply -f netpol-default-deny.yaml -f netpol-allow-dns.yaml
-kubectl apply -f netpol-frontend.yaml -f netpol-backend.yaml -f netpol-cache.yaml
-```
-
 ---
 
 ## Проверка
@@ -133,16 +108,54 @@ kubectl -n app exec deploy/cache -- curl -sS -m 3 http://frontend
 
 Ожидается ошибка `curl`: timeout или connection timed out.
 
-Дополнительно можно показать, что без Calico те же `NetworkPolicy` трафик не режут. На стенде этого ДЗ CNI будет Calico, поэтому запрещённые проверки должны падать.
+Дополнительно можно показать, что без Calico те же `NetworkPolicy` трафик не режут. На стенде CNI — Calico, поэтому запрещённые проверки должны падать.
 
 ---
 
 ## Скриншоты
 
-Появятся после развёртывания кластера:
+**Ноды кластера**
 
-- `kubectl get nodes` — 3 control plane и 4 worker, все `Ready`;
-- `kubectl -n kube-system get pods -l k8s-app=calico-node`;
-- `kubectl -n app get pods,svc,netpol`;
-- успешный `curl` frontend → backend и backend → cache;
-- неуспешный `curl` для запрещённых направлений.
+```bash
+kubectl get nodes
+```
+
+![kubectl get nodes: 3 control plane и 4 worker](./img/nodes.png)
+
+**Calico**
+
+DaemonSet стоит в `calico-system`, потому что Calico установлен через Tigera Operator.
+
+```bash
+kubectl -n calico-system get pods -l k8s-app=calico-node
+```
+
+![calico-node в namespace calico-system](./img/calico.png)
+
+**Поды, Service и NetworkPolicy**
+
+```bash
+kubectl -n app get pods,svc,netpol
+```
+
+![Поды, Service и NetworkPolicy в namespace app](./img/resources.png)
+
+**Разрешённый трафик**
+
+```bash
+kubectl -n app exec deploy/frontend -- curl -sS -m 3 -o /dev/null -w "%{http_code}\n" http://backend
+kubectl -n app exec deploy/backend -- curl -sS -m 3 -o /dev/null -w "%{http_code}\n" http://cache
+```
+
+![frontend → backend и backend → cache отвечают 200](./img/allow.png)
+
+**Запрещённый трафик**
+
+```bash
+kubectl -n app exec deploy/frontend -- curl -sS -m 3 http://cache
+kubectl -n app exec deploy/backend -- curl -sS -m 3 http://frontend
+kubectl -n app exec deploy/cache -- curl -sS -m 3 http://backend
+kubectl -n app exec deploy/cache -- curl -sS -m 3 http://frontend
+```
+
+![Запрещённые направления обрываются по timeout](./img/deny.png)
